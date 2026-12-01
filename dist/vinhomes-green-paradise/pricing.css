@@ -1,0 +1,47 @@
+.price-section { background: #f5f2e9; }
+.price-note { max-width: 76ch; color: #41534b; margin: 12px 0 26px; }
+.price-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(14px, 3vw, 30px); }
+.price-card { min-width: 0; background: #fffdf7; border: 1px solid #dfddcf; border-radius: 16px; overflow: hidden; }
+.price-photos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px; background: #e6e7dd; }
+.price-photos a { display: block; overflow: hidden; }
+.price-photos a:focus-visible { outline-offset: -4px; }
+.price-photos img { display: block; width: 100%; aspect-ratio: 1.8; object-fit: cover; }
+.price-card { display: grid; grid-row: span 5; grid-template-rows: subgrid; row-gap: 0; }
+.price-card-body { display: grid; grid-row: span 4; grid-template-rows: subgrid; row-gap: 0; align-items: start; padding: clamp(15px, 3vw, 25px); }
+.price-card h3, .price-inquiry h3 { margin: 0; }
+.price-amount { margin: 4px 0 14px; color: #163c2d; }
+.price-amount strong { font-size: clamp(1.7rem, 4vw, 2.5rem); }
+.price-card dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; border-top: 1px solid #deded2; padding-top: 10px; }
+.price-card dt { font-size: .82rem; }
+.price-card dl > div { display: grid; grid-row: span 2; grid-template-rows: subgrid; row-gap: 0; }
+.price-card dd { margin: 3px 0 0; font-weight: 700; }
+.price-card .button { align-self: end; margin-top: 4px; }
+.price-inquiry { margin-top: 26px; padding: clamp(16px, 4vw, 32px); border-radius: 16px; background: #e9eee4; scroll-margin-top: 145px; }
+.price-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.price-form label { display: grid; gap: 5px; font-weight: 600; }
+.price-form small { font-weight: 400; display: contents; }
+.price-form input, .price-form select { width: 100%; box-sizing: border-box; min-height: 44px; padding: 8px; background: white; color: #163c2d; border: 1px solid #829484; border-radius: 8px; font: inherit; }
+.price-form button { justify-self: start; }
+.price-form-status { grid-column: 1 / -1; margin: 0; }
+.price-form-status:empty { display: none; }
+@media (max-width: 640px) { .price-grid, .price-form { grid-template-columns: 1fr; } }
+
+.policy { margin-top: 30px; padding: clamp(16px,3vw,30px); background: #fffdf7; border: 1px solid #dfddcf; border-radius: 16px; scroll-margin-top: 135px; }
+.policy h3 { margin: 5px 0 10px; }
+.policy-benefits,.policy-form,.policy-form fieldset,.policy-result dl { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+.policy-benefits { grid-template-columns: repeat(3,minmax(0,1fr)); margin: 14px 0; }
+.policy-benefits p,.policy-result dl > div { margin: 0; padding: 12px; background: #edf2e9; border-radius: 8px; }
+.policy-wide { grid-column: 1/-1; }
+.policy-form label { display: grid; gap: 5px; font-weight: 600; align-content: start; }
+.policy-form :is(input,select) { min-width: 0; width: 100%; min-height: 44px; padding: 8px; font: inherit; color: inherit; background: white; border: 1px solid #829484; border-radius: 8px; }
+.policy-form fieldset { min-width: 0; border: 1px solid #dce4db; border-radius: 8px; padding: 12px; margin: 0; }
+.policy-form [hidden],.policy-result[hidden] { display: none; }
+.policy-form button { justify-self: start; }
+.policy-context { margin: 0; color: #41534b; font-size: .9rem; }
+.policy-result dd { margin: 4px 0 0; font-weight: 750; }
+.policy-result p { font-size: .85rem; }
+@media(max-width:640px){ .policy-benefits,.policy-form,.policy-form fieldset,.policy-result dl { grid-template-columns: 1fr; } }
+
+.quote-phone { display: grid; align-content: start; gap: 5px; }
+.quote-phone-fields { display: grid; grid-template-columns: minmax(0, 8.5rem) minmax(0, 1fr); gap: .45rem; }
+.quote-phone-fields > * { min-width: 0; }

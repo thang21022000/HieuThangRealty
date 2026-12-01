@@ -1,0 +1,33 @@
+.planning-table { overflow: auto; margin: 16px 0; border: 1px solid var(--rule); border-radius: 10px; background: var(--white); }
+.planning-table table { width: 100%; min-width: 690px; border-collapse: collapse; text-align: left; font-size: .86rem; }
+.planning-table th, .planning-table td { padding: 11px 14px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+.planning-table thead th { color: var(--white); background: #183c31; white-space: nowrap; }
+.planning-table tbody tr:nth-child(even) { background: #f6f7f1; }
+.planning-table tbody tr:last-child > * { border-bottom: 0; }
+.planning-table td { font-variant-numeric: tabular-nums; }
+.planning-table a { display: inline; color: #235642; background: transparent; text-decoration: underline; white-space: nowrap; }
+.planning-subtitle { margin: 28px 0 12px; }
+.planning-facts { margin: 0 0 20px; }
+.land-map { margin: 0; }
+.land-map img { display: block; width: 100%; height: auto; border: 1px solid var(--rule); border-radius: 10px; }
+.land-map figcaption { color: var(--muted); font-size: .82rem; padding-top: 10px; }
+.land-map a { text-decoration: underline; }
+.infra-explorer { margin-top: 32px; scroll-margin-top: 150px; }
+.infra-explorer > p { margin-block: 8px 16px; }
+@media (max-width: 760px) {
+  .project-section[id], .project-page #tu-van { scroll-margin-top: 145px; }
+}
+
+
+.infra-timeline { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(16px, 3vw, 32px); align-items: stretch; }
+.infra-timeline > img { display: block; align-self: start; width: 100%; height: auto; border-radius: 14px; }
+.infra-timeline-list { display: grid; grid-auto-rows: 1fr; gap: 8px; list-style: none; margin: 0; padding: 0; }
+.infra-timeline-list li { display: grid; align-content: center; padding: 10px 14px; border: 1px solid #dce4db; border-radius: 10px; background: #f0f4ee; }
+.infra-timeline-list h4 { margin: 0 0 4px; color: #173a31; font-size: 1rem; }
+.infra-timeline-list dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0; }
+.infra-timeline-list dt { font-size: .8rem; color: #43584d; }
+.infra-timeline-list dd { margin: 0; color: #173a31; font-size: .94rem; font-weight: 700; }
+@media (max-width: 660px) {
+  .infra-timeline { grid-template-columns: 1fr; }
+  .infra-timeline-list { grid-auto-rows: auto; }
+}
