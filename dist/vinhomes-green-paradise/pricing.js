@@ -57,8 +57,42 @@ function validPhone(value, code) {
   if (code === '1') return /^[2-9]\d{2}[2-9]\d{6}$/.test(national);
   return /^[1-9]\d{5,13}$/.test(national) && code.length + national.length <= 15;
 }
-priceForm.addEventListener('submit', (event) => {
+let sending = false;
+let widgetId;
+let requestId = crypto.randomUUID();
+let savedPayload = '';
+const submitButton = priceForm.querySelector('button[type="submit"]');
+const challengeBox = document.createElement('div');
+challengeBox.className = 'quote-challenge';
+submitButton.before(challengeBox);
+const trap = document.createElement('input');
+trap.name = 'website';
+trap.type = 'text';
+trap.tabIndex = -1;
+trap.autocomplete = 'off';
+trap.setAttribute('aria-hidden', 'true');
+trap.style.cssText = 'position:absolute;left:-10000px;width:1px;height:1px;';
+priceForm.append(trap);
+
+async function prepareChallenge() {
+  try {
+    const config = await fetch('/api/lead-config').then(r => r.json());
+    if (!config.siteKey) return;
+    const script = document.createElement('script');
+    script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+    script.onload = () => {
+      widgetId = window.turnstile.render(challengeBox, {sitekey: config.siteKey, action: 'quote', theme: 'light'});
+    };
+    document.head.append(script);
+  } catch { /* Submission reports a clear configuration error. */ }
+}
+new IntersectionObserver((entries, observer) => {
+  if (entries.some(entry => entry.isIntersecting)) { observer.disconnect(); prepareChallenge(); }
+}, {rootMargin: '400px'}).observe(priceForm);
+
+priceForm.addEventListener('submit', async (event) => {
   event.preventDefault();
+  if (sending) return;
   if ((customer.value.match(/\p{L}/gu) ?? []).length < 2) {
     customer.setCustomValidity('Vui lòng nhập họ và tên đầy đủ.');
     customer.reportValidity();
@@ -71,7 +105,36 @@ priceForm.addEventListener('submit', (event) => {
     phone.reportValidity();
     return;
   }
-  status.textContent = 'Chức năng gửi qua email đang được thiết lập. Thông tin của anh chị chưa được gửi.';
+  if (!priceForm.reportValidity()) return;
+  const payload = {name: customer.value.trim(), phone: phone.value.trim(), country: country.value,
+    product: product.value, area: area.value, note: priceForm.elements.note.value.trim(), website: trap.value};
+  const fingerprint = JSON.stringify(payload);
+  if (savedPayload && savedPayload !== fingerprint) requestId = crypto.randomUUID();
+  savedPayload = fingerprint;
+  const turnstileToken = widgetId !== undefined ? window.turnstile.getResponse(widgetId) : '';
+  if (!turnstileToken) { status.textContent = 'Vui lòng chờ bước xác minh chống spam. Nếu chưa tải được, anh chị có thể liên hệ Zalo 0938 380 148.'; return; }
+  sending = true;
+  submitButton.disabled = true;
+  submitButton.textContent = 'Đang gửi…';
+  status.textContent = 'Đang lưu yêu cầu của anh chị…';
+  try {
+    const response = await fetch('/api/lead', {method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({...payload, requestId, turnstileToken}), signal: AbortSignal.timeout(45000)});
+    const result = await response.json();
+    if (!response.ok || !result.ok) throw Error(result.error || 'Chưa gửi được thông tin. Vui lòng thử lại.');
+    status.textContent = 'Đã nhận thông tin. Hiếu Thắng sẽ liên hệ tư vấn cho anh chị.';
+    priceForm.reset();
+    updateAreas();
+    requestId = crypto.randomUUID();
+    savedPayload = '';
+  } catch (error) {
+    status.textContent = error.name === 'TimeoutError' ? 'Chưa xác nhận được việc lưu thông tin. Vui lòng thử lại hoặc liên hệ Zalo 0938 380 148.' : error.message;
+  } finally {
+    sending = false;
+    submitButton.disabled = false;
+    submitButton.textContent = 'Gửi thông tin';
+    window.turnstile?.reset(widgetId);
+  }
 });
 
 updateAreas();
