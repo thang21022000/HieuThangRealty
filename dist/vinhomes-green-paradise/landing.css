@@ -123,5 +123,17 @@ body:has(dialog[open]) .project-quick { visibility:hidden; }
 .cashflow .cashflow-currency input { border: 0; border-radius: 0; text-align: right; font-variant-numeric: tabular-nums; outline-offset: -3px; }
 .cashflow-currency > span { padding-right: .55rem; color: #435e53; pointer-events: none; }
 .cashflow-currency:focus-within { outline: 2px solid #136456; outline-offset: 2px; }
-@media (min-width: 901px) { .cashflow.policy-workspace { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); } }
+.cashflow.policy-workspace { grid-template-columns: minmax(0, 1fr); }
 @media (max-width: 520px) { .cashflow .policy-form fieldset[data-section] { grid-template-columns: 1fr; } }
+
+.cashflow .policy-result { min-width: 0; padding: clamp(8px, 1.5vw, 20px); background: #fff; }
+.cashflow .cashflow-table { overflow: visible; }
+.cashflow .cashflow-table table { min-width: 0; width: 100%; table-layout: fixed; font-size: 16px; }
+.cashflow .cashflow-table th, .cashflow .cashflow-table td { overflow-wrap: anywhere; padding: .85rem .5rem; vertical-align: top; }
+.cashflow .cashflow-table th:first-child { width: 26%; }
+.cashflow .cashflow-table th:nth-child(2) { width: 17%; }
+.cashflow .cashflow-table tbody th { font-weight: 600; }
+.cashflow .cashflow-table tbody tr:nth-child(even) { background: #f1f6f3; }
+.cashflow .cashflow-table td small { display: block; margin-top: .25rem; color: #5b7067; }
+.cashflow .cashflow-table .cashflow-money { white-space: normal; }
+.cashflow .policy-form .cashflow-options { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }

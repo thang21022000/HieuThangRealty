@@ -22,7 +22,6 @@ if (/^0\d{9}$/.test(nationalNumber)) {
   phoneDialog.addEventListener('click', (event) => {
     if (event.target === phoneDialog || event.target.closest('.phone-options a')) phoneDialog.close();
   });
-  document.querySelector('#zalo-channel').hidden = false;
 }
 
 const detail = document.querySelector('#project-detail');

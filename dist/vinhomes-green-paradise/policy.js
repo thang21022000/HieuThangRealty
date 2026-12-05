@@ -2,7 +2,6 @@
   const DAY = 86400000;
   const fixed = {18: 3, 24: 4.5, 30: 6, 36: 7.5, 48: 8.5, 60: 9};
   const uplift = {18: 3.5, 24: 8, 30: 13.5, 36: 19.5};
-  const transferDefault = '2027-07-25';
   const pct = (base, percent) => Math.round(base * percent / 100);
   const timestamp = value => value ? Date.parse(value + 'T00:00:00Z') : null;
   const offset = (date, days) => date === null ? null : date + days * DAY;
@@ -12,7 +11,7 @@
     const deferred = group === 'ngoc';
     const borrowing = plan === 'fixed' || plan === 'zero';
     const t = timestamp(input.signed);
-    const transfer = timestamp(input.transfer || transferDefault);
+    const transfer = input.transfer ? timestamp(input.transfer) : offset(t, 297);
     const handover = timestamp(input.handover);
     const c = timestamp(input.original);
     const ratio = plan === 'zero' ? uplift[term] : 0;
@@ -108,6 +107,8 @@
   const number = new Intl.NumberFormat('vi-VN');
   const date = new Intl.DateTimeFormat('vi-VN', {timeZone: 'UTC'});
   const money = amount => number.format(amount) + ' ₫';
+  const today = () => new Intl.DateTimeFormat('en-CA', {timeZone: 'Asia/Ho_Chi_Minh', year: 'numeric', month: '2-digit', day: '2-digit'}).format(new Date());
+  const isoDate = value => new Date(value).toISOString().slice(0, 10);
   const samples = {
     ngoc: {unit:'VN77-25', landArea:210, buildArea:'', full:25330000000, net:23040000000, vat:2180000000, rebate:111320000, fee:110000000, buildGross:3080000000, buildNet:2800000000, signed:'2026-10-12', handover:'', extra:775343800},
     tien: {unit:'VT47A-04', landArea:189, buildArea:312.1, full:25209998528, net:22898198088, vat:2184118138, rebate:125940089, fee:127682302, buildGross:'', buildNet:'', signed:'2026-10-01', handover:'2027-07-25', extra:877172723}
@@ -139,12 +140,14 @@
     const sample = samples[fields.sample.value];
     if (!sample) { updateFields(); preview(); return; }
     fields.group.value = fields.sample.value;
-    for (const key of ['unit','landArea','buildArea','signed','handover']) fields[key].value = sample[key];
+    for (const key of ['unit','landArea','buildArea']) fields[key].value = sample[key];
+    fields.signed.value = today();
+    fields.handover.value = sample.handover ? isoDate(timestamp(today()) + timestamp(sample.handover) - timestamp(sample.signed)) : '';
     for (const key of ['vat','rebate','fee','buildGross','buildNet']) setAmount(fields[key], sample[key]);
     setAmount(fields.price, isNet() ? sample.net : sample.full);
     setAmount(fields.deposit, 300000000);
     fields.loanRate.value = 70;
-    fields.transfer.value = '';
+    fields.transfer.value = fields.group.value === 'tien' ? isoDate(offset(timestamp(fields.signed.value), 297)) : '';
     fields.original.value = '';
     setAmount(fields.extra, '');
     fields.term.value = '18';
@@ -227,8 +230,8 @@
     const rows = data.rows.map(row => {
       running += row.own;
       const due = row.date === null ? row.mark : date.format(row.date) + '<br><small>' + row.mark + '</small>';
-      return '<tr><th scope="row">' + row.label + '</th><td>' + due + '</td>' +
-        [row.own, row.bank, running].map(value => '<td class="cashflow-money">' + (value ? number.format(value) : '—') + '</td>').join('') + '</tr>';
+      return '<tr><th scope="row">' + row.label + '</th><td data-label="Ngày / mốc">' + due + '</td>' +
+        [row.own, row.bank, running].map((value, index) => '<td class="cashflow-money" data-label="' + ['Vốn tự có', 'Ngân hàng', 'Vốn tự có lũy kế'][index] + '">' + (value ? number.format(value) : '—') + '</td>').join('') + '</tr>';
     }).join('');
     const loans = data.bank ? '<p class="source-line">' + (data.interest ?
       'Lãi tham chiếu ' + number.format(data.interest) + '%/năm trong ' + input.term + ' tháng. Bình quân tháng đầu nếu dư nợ giữ nguyên: ' + money(Math.round(data.bank * data.interest / 1200)) + '.' :
@@ -294,12 +297,20 @@
     }
   }
   const settings = ['sample','group','plan','basis'];
+  let previousSigned = fields.signed.value;
   form.addEventListener('input', event => {
+    if (event.target.name === 'signed') {
+      const old = timestamp(previousSigned), next = timestamp(fields.signed.value);
+      if (old !== null && next !== null) {
+        for (const key of ['transfer','handover']) if (fields[key].value) fields[key].value = isoDate(timestamp(fields[key].value) + next - old);
+      }
+      previousSigned = fields.signed.value;
+    }
     if (event.target.matches('[data-money-min]')) formatAmount(event.target);
     if (!settings.includes(event.target.name)) preview();
   });
   form.addEventListener('change', event => {
-    if (event.target.name === 'sample') { applySample(); return; }
+    if (event.target.name === 'sample') { applySample(); previousSigned = fields.signed.value; return; }
     if (!settings.includes(event.target.name)) return;
     if (event.target.name === 'group' && fields.group.value !== fields.sample.value) fields.sample.value = '';
     updateFields();
@@ -307,4 +318,5 @@
   });
   form.addEventListener('submit', event => { event.preventDefault(); preview(true); });
   applySample();
+  previousSigned = fields.signed.value;
 })();

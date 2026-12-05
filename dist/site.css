@@ -62,7 +62,9 @@ h1 em { color: var(--accent); font-weight: 500; }
 h2 { margin-top: 10px; font-size: clamp(2.3rem, 4.1vw, 4.1rem); line-height: 1.13; letter-spacing: -.055em; }
 .section-head > p { max-width: 285px; color: var(--muted); font-size: .84rem; padding-bottom: 4px; }
 .project-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(18px, 2.8vw, 36px); }
-.project-card { display: flex; flex-direction: column; overflow: hidden; background: var(--paper); border: 1px solid var(--rule); border-radius: 7px; }
+.project-card { position: relative; display: flex; flex-direction: column; overflow: hidden; background: var(--paper); border: 1px solid var(--rule); border-radius: 7px; }
+.project-card .project-link::after { content: ''; position: absolute; inset: 0; z-index: 1; cursor: pointer; }
+.project-card:focus-within { outline: 3px solid var(--accent); outline-offset: 4px; }
 .project-image { position: relative; overflow: hidden; background: #597369; }
 .project-image img { aspect-ratio: 1.91; object-fit: cover; object-position: center; transition: transform .35s ease; }
 .project-card:hover .project-image img { transform: scale(1.035); }
@@ -108,7 +110,6 @@ button.project-link { padding: 14px 0 0; border: 0; border-top: 1px solid var(--
 .phone-options { padding: 0 13px; margin: 7px 0 0; border: 1px solid #ffffff35; border-radius: 4px; list-style: none; font-size: .8rem; }
 .phone-options li + li { border-top: 1px solid #ffffff35; }
 .phone-options a:hover { color: #f3d5ab; }
-#zalo-channel[hidden] { display: none; }
 .footer-bottom { margin-top: 47px; padding: 18px 0; border-top: 1px solid #ffffff35; display: flex; justify-content: space-between; gap: 15px; color: #d7e1d8; font-size: .7rem; }
 .footer-bottom a:hover { text-decoration: underline; }
 
